@@ -1,0 +1,32 @@
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Python caches & packaging
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+.eggs/
+
+# Build & distribution outputs
+build/
+dist/
+dist_installer/
+*.exe
+*.spec.bak
+
+# Local databases, vaults, and secrets
+*.db
+*.db-wal
+*.db-shm
+*.vault
+.env
+
+# OS & IDE artifacts
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
