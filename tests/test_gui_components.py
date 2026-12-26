@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gc
 import tkinter as tk
 from decimal import Decimal
 from tkinter import messagebox, ttk
@@ -117,6 +118,7 @@ def test_toolbar_renders_all_controls_and_invokes_callbacks() -> None:
         }
     finally:
         root.destroy()
+        gc.collect()
 
 
 def test_kpi_strip_updates_across_empty_positive_negative_and_imbalance_states() -> None:
@@ -171,6 +173,7 @@ def test_kpi_strip_updates_across_empty_positive_negative_and_imbalance_states()
         root.update_idletasks()
     finally:
         root.destroy()
+        gc.collect()
 
 
 # ======================================================================
@@ -225,6 +228,7 @@ def test_wealth_charts_render_all_edge_cases_and_resize_events() -> None:
             assert len(charts.allocation_canvas.find_all()) > 0
     finally:
         root.destroy()
+        gc.collect()
 
 
 # ======================================================================
@@ -406,3 +410,4 @@ def test_ledger_tabs_all_five_tabs_interactions_and_callbacks(
         assert events["register_asset"][0]["name"] == "Studio Desk"
     finally:
         root.destroy()
+        gc.collect()

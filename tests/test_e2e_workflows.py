@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import gc
 import json
 import os
 from decimal import Decimal
@@ -36,6 +37,7 @@ def test_e2e_app_boot_and_clean_windows_sqlite_shutdown(tmp_path: Path) -> None:
         app.update()
     finally:
         app._on_close()
+        gc.collect()
 
     # On Windows, os.remove() fails with PermissionError if SQLite WAL handles were leaked
     os.remove(db_path)
@@ -67,6 +69,7 @@ def test_e2e_seed_demo_ledger_full_studio_sync(tmp_path: Path) -> None:
         assert len(app.ledger_tabs.sched_tree.get_children()) >= 36
     finally:
         app._on_close()
+        gc.collect()
 
 
 def test_e2e_live_base_currency_switching_usd_to_eur_and_inr(tmp_path: Path) -> None:
@@ -87,6 +90,7 @@ def test_e2e_live_base_currency_switching_usd_to_eur_and_inr(tmp_path: Path) -> 
             assert "EQUATION VERIFIED" in app.ledger_tabs.stmt_footer_lbl.cget("text")
     finally:
         app._on_close()
+        gc.collect()
 
 
 def test_e2e_multisplit_journal_post_and_depreciation_flow(tmp_path: Path) -> None:
@@ -134,6 +138,7 @@ def test_e2e_multisplit_journal_post_and_depreciation_flow(tmp_path: Path) -> No
         assert "BALANCED" in app.kpi_strip.card_trial_balance._value_lbl.cget("text")
     finally:
         app._on_close()
+        gc.collect()
 
 
 def test_e2e_csv_import_exports_and_encrypted_vault_restore_roundtrip(
@@ -213,3 +218,4 @@ def test_e2e_csv_import_exports_and_encrypted_vault_restore_roundtrip(
         assert "BALANCED" in app.kpi_strip.card_trial_balance._value_lbl.cget("text")
     finally:
         app._on_close()
+        gc.collect()

@@ -136,6 +136,7 @@ class PersonalAccountingApp(tk.Tk):
         # Initialize Core Engines
         self._init_engines()
 
+        self._poll_after_id: Optional[str] = None
         self._build_layout()
         self.protocol("WM_DELETE_WINDOW", self._on_close)
         self.refresh_all()
@@ -573,8 +574,14 @@ class PersonalAccountingApp(tk.Tk):
                 self.status_var.set(msg)
         except queue.Empty:
             pass
-        self.after(400, self._poll_status_queue)
+        self._poll_after_id = self.after(400, self._poll_status_queue)
 
     def _on_close(self) -> None:
+        if self._poll_after_id is not None:
+            try:
+                self.after_cancel(self._poll_after_id)
+            except tk.TclError:
+                pass
+            self._poll_after_id = None
         self.db.close()
         self.destroy()
