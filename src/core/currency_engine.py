@@ -57,13 +57,14 @@ class CurrencyEngine:
     def _direct_or_inverse_rate(
         self, from_currency: str, to_currency: str, as_of_date: str
     ) -> Optional[Decimal]:
+        """Return unquantized direct or inverse Decimal rate to avoid premature rounding in cross-rates."""
         direct = self.db.get_latest_fx_rate(from_currency, to_currency, as_of_date)
         if direct is not None and direct.rate > Decimal("0"):
-            return quantize_rate(direct.rate)
+            return direct.rate
 
         inverse = self.db.get_latest_fx_rate(to_currency, from_currency, as_of_date)
         if inverse is not None and inverse.rate > Decimal("0"):
-            return quantize_rate(Decimal("1") / inverse.rate)
+            return Decimal("1") / inverse.rate
 
         return None
 
@@ -78,7 +79,7 @@ class CurrencyEngine:
 
         rate = self._direct_or_inverse_rate(src, dst, norm_date)
         if rate is not None:
-            return rate
+            return quantize_rate(rate)
 
         # Cross-rate via USD pivot: (from -> USD) * (USD -> to)
         if src != "USD" and dst != "USD":

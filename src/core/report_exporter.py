@@ -10,7 +10,7 @@ import re
 import sqlite3
 import struct
 import tempfile
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
@@ -101,6 +101,9 @@ def import_bank_csv(
             )
 
         for row_idx, row in enumerate(reader, start=2):
+            if not any((v or "").strip() for v in row.values() if isinstance(v, str)):
+                skipped_rows += 1
+                continue
             try:
                 iso_date = _parse_csv_date(row.get(date_col, ""))
                 desc = (row.get(desc_col) or "").strip() or "Bank CSV Transaction"
@@ -193,7 +196,7 @@ def export_statements_json(
     target.parent.mkdir(parents=True, exist_ok=True)
 
     payload = {
-        "generated_at": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "financial_statements": statements.to_dict(),
         "depreciable_assets": [a.to_dict() for a in assets],
     }
